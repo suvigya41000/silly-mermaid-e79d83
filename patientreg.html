@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang='en'>
+
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>Patient Intake &amp; Care Coordination Portal</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --color-primary: #2563eb;
+            --color-primary-light: #eff6ff;
+            --color-bg: #f1f5f9;
+            --color-surface: #ffffff;
+            --color-border: #e2e8f0;
+            --color-text: #0f172a;
+            --color-muted: #64748b;
+            --color-success: #16a34a;
+            --color-warning: #d97706;
+            --color-error: #dc2626;
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.07);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.09);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.12);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--color-bg);
+            color: var(--color-text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* HEADER */
+        .portal-header {
+            background: var(--color-surface);
+            border-bottom: 1px solid var(--color-border);
+            padding: 0 32px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .portal-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .portal-logo .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--color-primary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .portal-logo .logo-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: white;
+        }
+
+        .portal-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--color-text);
+            letter-spacing: -0.2px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .avatar-badge {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+
+        .avatar-badge:hover {
+            transform: scale(1.05);
+        }
+
+        .logout-link {
+            font-size: 13px;
+            color: var(--color-muted);
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .logout-link:hover {
+            background: var(--color-bg);
+            color: var(--color-text);
+        }
+
+        /* STEPPER */
+        .stepper-bar {
+            background: var(--color-surface);
+            border-bottom: 1px solid var(--color-border);
+            padding: 0 32px;
+            position: sticky;
+            top: 64px;
+            z-index: 99;
+        }
+
+        .stepper-inner {
+            max-width: 760px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            padding: 16px 0;
+            position: relative;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: center;
+            flex: 1;
+            cursor: default;
+            position: relative;
+        }
+
+        .step-item:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 50%;
+            width: calc(100% - 120px);
+            left: 120px;
+            height: 2px;
+            background: var(--color-border);
+            transform: translateY(-50%);
+            transition: background 0.3s;
+        }
+
+        .step-item.completed:not(:last-child)::after {
+            background: var(--color-success);
+        }
+
+        .step-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 600;
+            border: 2px solid var(--color-border);
+            background: var(--color-surface);
+            color: var(--color-muted);
+            flex-shrink: 0;
+            transition: all 0.25s;
+            z-index: 1;
+        }
+
+        .step-item.active .step-circle {
+            border-color: var(--color-primary);
+            background: var(--color-primary);
+            color: white;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+        }
+
+        .step-item.completed .step-circle {
+            border-color: var(--color-success);
+            background: var(--color-success);
+            color: white;
+        }
+
+        .step-label-group {
+            margin-left: 10px;
+        }
+
+        .step-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--color-muted);
+            white-space: nowrap;
+        }
+
+        .step-item.active .step-label {
+            color: var(--color-primary);
+            font-weight: 600;
+        }
+
+        .step-item.completed .step-label {
+            color: var(--color-success);
+            font-weight: 500;
+        }
+
+        .step-sub {
+            font-size: 11px;
+            color: var(--color-muted);
+            margin-top: 1px;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1;
+            padding: 28px 32px 120px;
+            overflow-y: auto;
+        }
+
+        .form-card {
+            max-width: 760px;
+            margin: 0 auto;
+            background: var(--color-surface);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--color-border);
+            overflow: hidden;
+        }
+
+        /* WARNING BANNER */
+        .warning-banner {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: var(--radius-md);
+            padding: 14px 18px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin: 24px 32px 0;
+            max-width: 760px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .warning-banner.hidden {
+            display: none;
+        }
+
+        .warning-icon {
+            color: var(--color-warning);
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .warning-text {
+            font-size: 13px;
+            color: #92400e;
+            line-height: 1.5;
+            flex: 1;
+        }
+
+        .warning-close {
+            background: none;
+            border: none;
+            color: #92400e;
+            cursor: pointer;
+            padding: 2px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            transition: background 0.15s;
+        }
+
+        .warning-close:hover {
+            background: #fde68a;
+        }
+
+        /* SECTION HEADER */
+        .section-header {
+            padding: 28px 32px 24px;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--color-text);
+            letter-spacing: -0.3px;
+        }
+
+        .section-subtitle {
+            font-size: 13px;
+            color: var(--color-muted);
+            margin-top: 4px;
+            line-height: 1.5;
+        }
+
+        /* FORM BODY */
+        .form-body {
+            padding: 28px 32px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-grid.single {
+            grid-template-columns: 1fr;
+        }
+
+        .form-grid.triple {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--color-text);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .required-star {
+            color: var(--color-error);
+            font-size: 14px;
+            line-height: 1;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 9px 13px;
+            border: 1.5px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            color: var(--color-text);
+            background: var(--color-surface);
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .form-input::placeholder,
+        .form-textarea::placeholder {
+            color: #cbd5e1;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 90px;
+            line-height: 1.5;
+        }
+
+        .form-select {
+            cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            padding-right: 36px;
+        }
+
+        /* CHECKBOX */
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 14px;
+            background: var(--color-primary-light);
+            border: 1px solid #bfdbfe;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .checkbox-group:hover {
+            background: #dbeafe;
+        }
+
+        .checkbox-input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--color-primary);
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .checkbox-label {
+            font-size: 13px;
+            color: var(--color-text);
+            line-height: 1.5;
+            cursor: pointer;
+        }
+
+        /* DIVIDER */
+        .form-divider {
+            border: none;
+            border-top: 1px solid var(--color-border);
+            margin: 24px 0;
+        }
+
+        /* UPLOAD ZONE */
+        .upload-zone {
+            border: 2px dashed var(--color-border);
+            border-radius: var(--radius-md);
+            padding: 36px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--color-bg);
+        }
+
+        .upload-zone:hover,
+        .upload-zone.drag-over {
+            border-color: var(--color-primary);
+            background: var(--color-primary-light);
+        }
+
+        .upload-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--color-primary-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+        }
+
+        .upload-icon svg {
+            width: 24px;
+            height: 24px;
+            color: var(--color-primary);
+        }
+
+        .upload-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-text);
+            margin-bottom: 4px;
+        }
+
+        .upload-sub {
+            font-size: 12px;
+            color: var(--color-muted);
+            margin-bottom: 16px;
+        }
+
+        .upload-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 18px;
+            background: var(--color-primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: background 0.15s, transform 0.1s;
+        }
+
+        .upload-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .upload-btn:active {
+            transform: scale(0.98);
+        }
+
+        .file-input-hidden {
+            display: none;
+        }
+
+        /* DOCUMENTS TABLE */
+        .docs-table-wrap {
+            margin-top: 20px;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .docs-table-header {
+            padding: 10px 16px;
+            background: var(--color-bg);
+            border-bottom: 1px solid var(--color-border);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--color-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: grid;
+            grid-template-columns: 2fr 1fr 0.8fr 0.6fr;
+            gap: 12px;
+        }
+
+        .docs-table-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 0.8fr 0.6fr;
+            gap: 12px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--color-border);
+            align-items: center;
+            transition: background 0.15s;
+        }
+
+        .docs-table-row:last-child {
+            border-bottom: none;
+        }
+
+        .docs-table-row:hover {
+            background: var(--color-bg);
+        }
+
+        .doc-name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--color-text);
+        }
+
+        .doc-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .doc-icon.pdf {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .doc-icon.jpg {
+            background: #f0fdf4;
+            color: #16a34a;
+        }
+
+        .doc-icon.png {
+            background: #f0f9ff;
+            color: #0369a1;
+        }
+
+        .doc-icon.docx {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .doc-type,
+        .doc-size {
+            font-size: 13px;
+            color: var(--color-muted);
+        }
+
+        .doc-remove {
+            background: none;
+            border: none;
+            color: var(--color-error);
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            transition: background 0.15s;
+        }
+
+        .doc-remove:hover {
+            background: #fef2f2;
+        }
+
+        /* QUESTIONNAIRE */
+        .info-card {
+            background: #f8fafc;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            padding: 16px 18px;
+            margin-bottom: 20px;
+        }
+
+        .info-card-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--color-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .info-card-text {
+            font-size: 13px;
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        .confirm-box {
+            background: #f0fdf4;
+            border: 1.5px solid #86efac;
+            border-radius: var(--radius-md);
+            padding: 16px 18px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .confirm-box:hover {
+            background: #dcfce7;
+        }
+
+        .confirm-checkbox {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--color-success);
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .confirm-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #15803d;
+            cursor: pointer;
+            line-height: 1.5;
+        }
+
+        /* STICKY FOOTER */
+        .sticky-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--color-surface);
+            border-top: 1px solid var(--color-border);
+            padding: 14px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+            box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+        }
+
+        .footer-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .footer-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .footer-meta {
+            font-size: 12px;
+            color: var(--color-muted);
+        }
+
+        /* BUTTONS */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 20px;
+            border-radius: var(--radius-sm);
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            border: none;
+            outline: none;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary:disabled,
+        .btn-primary[data-disabled='true'] {
+            background: #93c5fd;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: var(--color-surface);
+            color: var(--color-text);
+            border: 1.5px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--color-bg);
+            border-color: #cbd5e1;
+        }
+
+        .btn-secondary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--color-muted);
+            border: none;
+        }
+
+        .btn-ghost:hover {
+            background: var(--color-bg);
+            color: var(--color-text);
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            bottom: 90px;
+            right: 32px;
+            background: #1e293b;
+            color: white;
+            padding: 12px 20px;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--shadow-lg);
+            z-index: 999;
+            transition: opacity 0.3s, transform 0.3s;
+            opacity: 0;
+            transform: translateY(12px);
+            pointer-events: none;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4ade80;
+            flex-shrink: 0;
+        }
+
+        /* SUCCESS SCREEN */
+        .success-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 32px;
+            text-align: center;
+        }
+
+        .success-screen.active {
+            display: flex;
+        }
+
+        .success-icon-wrap {
+            width: 72px;
+            height: 72px;
+            background: #f0fdf4;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .success-icon-wrap svg {
+            width: 36px;
+            height: 36px;
+            color: var(--color-success);
+        }
+
+        .success-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--color-text);
+            margin-bottom: 8px;
+        }
+
+        .success-sub {
+            font-size: 14px;
+            color: var(--color-muted);
+            max-width: 400px;
+            line-height: 1.6;
+            margin-bottom: 6px;
+        }
+
+        .success-id {
+            font-size: 13px;
+            color: var(--color-primary);
+            font-weight: 600;
+            margin-bottom: 28px;
+        }
+
+        /* STEP SECTIONS */
+        .step-section {
+            display: none;
+        }
+
+        .step-section.active {
+            display: block;
+        }
+
+        /* CHAR COUNTER */
+        .char-count {
+            font-size: 11px;
+            color: var(--color-muted);
+            text-align: right;
+            margin-top: 3px;
+        }
+
+        /* STEP MOBILE */
+        .step-mobile-label {
+            display: none;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--color-primary);
+            padding: 12px 32px;
+            background: var(--color-surface);
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .portal-title {
+                display: none;
+            }
+
+            .stepper-inner {
+                display: none;
+            }
+
+            .step-mobile-label {
+                display: block;
+            }
+
+            .main-content {
+                padding: 20px 16px 120px;
+            }
+
+            .form-body {
+                padding: 20px 20px;
+            }
+
+            .section-header {
+                padding: 20px 20px 16px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid.triple {
+                grid-template-columns: 1fr;
+            }
+
+            .sticky-footer {
+                padding: 12px 16px;
+            }
+
+            .portal-header {
+                padding: 0 16px;
+            }
+
+            .upload-zone {
+                padding: 24px 16px;
+            }
+
+            .docs-table-header {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .docs-table-header span:nth-child(3),
+            .docs-table-header span:nth-child(4) {
+                display: none;
+            }
+
+            .docs-table-row {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .docs-table-row .doc-size {
+                display: none;
+            }
+
+            .warning-banner {
+                margin: 16px 16px 0;
+            }
+        }
+    </style>
+</head>
+
+<body><!-- PORTAL HEADER -->
+    <header class='portal-header'>
+        <div class='portal-logo'>
+            <div class='logo-icon'> <svg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'>
+                    <path
+                        d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z'
+                        fill='white' />
+                    <path d='M12 2a10 10 0 100 20A10 10 0 0012 2zm1 13h-2v-6h2v6zm0-8h-2V5h2v2z' fill='white' />
+                </svg> </div> <span class='portal-title'>Patient Intake &amp; Care Coordination Portal</span>
+        </div>
+        <div class='header-right'>
+            <div class='avatar-badge' title='Margaret Thompson'>MT</div> <a href='#' class='logout-link'> <svg
+                    width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'>
+                    <path d='M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9' />
+                </svg> Logout </a>
+        </div>
+    </header><!-- STEP MOBILE LABEL -->
+    <div class='step-mobile-label' id='mobileStepper'>Step 1 of 4 — Demographics</div><!-- STEPPER BAR -->
+    <div class='stepper-bar'>
+        <div class='stepper-inner' role='progressbar' aria-valuenow='1' aria-valuemin='1' aria-valuemax='4'
+            id='stepperBar'>
+            <div class='step-item active' id='stepItem1'>
+                <div class='step-circle' id='stepCircle1'>1</div>
+                <div class='step-label-group'>
+                    <div class='step-label'>Demographics</div>
+                    <div class='step-sub'>Personal Info</div>
+                </div>
+            </div>
+            <div class='step-item' id='stepItem2'>
+                <div class='step-circle' id='stepCircle2'>2</div>
+                <div class='step-label-group'>
+                    <div class='step-label'>Insurance</div>
+                    <div class='step-sub'>Coverage Details</div>
+                </div>
+            </div>
+            <div class='step-item' id='stepItem3'>
+                <div class='step-circle' id='stepCircle3'>3</div>
+                <div class='step-label-group'>
+                    <div class='step-label'>Documents</div>
+                    <div class='step-sub'>Medical Files</div>
+                </div>
+            </div>
+            <div class='step-item' id='stepItem4'>
+                <div class='step-circle' id='stepCircle4'>4</div>
+                <div class='step-label-group'>
+                    <div class='step-label'>Pre-Consultation</div>
+                    <div class='step-sub'>Questionnaire</div>
+                </div>
+            </div>
+        </div>
+    </div><!-- WARNING BANNER -->
+    <div class='warning-banner hidden' id='duplicateBanner' style='margin-top:20px;'>
+        <div class='warning-icon'> <svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor'
+                stroke-width='2'>
+                <path d='M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z' />
+                <line x1='12' y1='9' x2='12' y2='13' />
+                <line x1='12' y1='17' x2='12.01' y2='17' />
+            </svg> </div>
+        <div class='warning-text'> <strong>Duplicate Record Detected.</strong> A record matching your details already
+            exists. Please contact Admin Staff if you believe this is an error. </div> <button class='warning-close'
+            onclick='document.getElementById("duplicateBanner").classList.add("hidden")' aria-label='Dismiss warning'>
+            <svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'>
+                <line x1='18' y1='6' x2='6' y2='18' />
+                <line x1='6' y1='6' x2='18' y2='18' />
+            </svg> </button>
+    </div><!-- MAIN CONTENT -->
+    <main class='main-content'>
+        <div class='form-card' id='formCard'> <!-- ==================== STEP 1: DEMOGRAPHICS ==================== -->
+            <div class='step-section active' id='step1'>
+                <div class='section-header'>
+                    <div class='section-title'>Personal Information</div>
+                    <div class='section-subtitle'>Provide accurate demographic details. Fields marked with <span
+                            style='color:var(--color-error);'>*</span> are required.</div>
+                </div>
+                <div class='form-body'>
+                    <div class='form-grid'>
+                        <div class='form-group'> <label class='form-label' for='firstName'>First Name <span
+                                    class='required-star'>*</span></label> <input class='form-input' type='text'
+                                id='firstName' placeholder='e.g. Margaret' aria-label='First Name' aria-required='true'
+                                value='Margaret'> </div>
+                        <div class='form-group'> <label class='form-label' for='lastName'>Last Name <span
+                                    class='required-star'>*</span></label> <input class='form-input' type='text'
+                                id='lastName' placeholder='e.g. Thompson' aria-label='Last Name' aria-required='true'
+                                value='Thompson'> </div>
+                        <div class='form-group'> <label class='form-label' for='dob'>Date of Birth <span
+                                    class='required-star'>*</span></label> <input class='form-input' type='date'
+                                id='dob' aria-label='Date of Birth' aria-required='true' value='1983-07-14'> </div>
+                        <div class='form-group'> <label class='form-label' for='gender'>Gender <span
+                                    class='required-star'>*</span></label> <select class='form-select' id='gender'
+                                aria-label='Gender' aria-required='true'>
+                                <option value=''>Select gender</option>
+                                <option value='male'>Male</option>
+                                <option value='female' selected>Female</option>
+                                <option value='nonbinary'>Non-Binary</option>
+                                <option value='prefer_not'>Prefer Not to Say</option>
+                            </select> </div>
+                        <div class='form-group'> <label class='form-label' for='email'>Email Address <span
+                                    class='required-star'>*</span></label> <input class='form-input' type='email'
+                                id='email' placeholder='e.g. margaret@email.com' aria-label='Email Address'
+                                aria-required='true' value='m.thompson@gmail.com'> </div>
+                        <div class='form-group'> <label class='form-label' for='phone'>Phone Number <span
+                                    class='required-star'>*</span></label> <input class='form-input' type='tel'
+                                id='phone' placeholder='e.g. (555) 234-7890' aria-label='Phone Number'
+                                aria-required='true' value='(555) 234-7890'> </div>
+                        <div class='form-group'> <label class='form-label' for='mobile'>Mobile Number</label> <input
+                                class='form-input' type='tel' id='mobile' placeholder='e.g. (555) 876-5432'
+                                aria-label='Mobile Number' value='(555) 876-5432'> </div>
+                        <div class='form-group' style='display:flex;flex-direction:column;justify-content:flex-end;'>
+                            <label class='checkbox-group' for='smsConsent' style='margin-top:auto;'> <input
+                                    class='checkbox-input' type='checkbox' id='smsConsent' aria-label='SMS Consent'
+                                    checked> <span class='checkbox-label'>I consent to receive SMS appointment reminders
+                                    and notifications on my mobile number.</span> </label> </div>
+                        <div class='form-group full'> <label class='form-label' for='address'>Address <span
+                                    class='required-star'>*</span></label> <textarea class='form-textarea' id='address'
+                                placeholder='Street, City, State, ZIP Code' aria-label='Address' aria-required='true'
+                                rows='3' maxlength='500'>4721 Maple Ridge Drive, Austin, TX 78745</textarea>
+                            <div class='char-count' id='addressCount'>39 / 500</div>
+                        </div>
+                    </div>
+                    <hr class='form-divider'>
+                    <div style='margin-bottom:14px;'>
+                        <div style='font-size:14px;font-weight:600;color:var(--color-text);margin-bottom:4px;'>Emergency
+                            Contact</div>
+                        <div style='font-size:12px;color:var(--color-muted);'>Contact information for emergencies only.
+                        </div>
+                    </div>
+                    <div class='form-grid'>
+                        <div class='form-group'> <label class='form-label' for='emergencyName'>Emergency Contact
+                                Name</label> <input class='form-input' type='text' id='emergencyName'
+                                placeholder='Full name' aria-label='Emergency Contact Name' value='Robert Thompson'>
+                        </div>
+                        <div class='form-group'> <label class='form-label' for='emergencyPhone'>Emergency Contact
+                                Phone</label> <input class='form-input' type='tel' id='emergencyPhone'
+                                placeholder='e.g. (555) 111-2222' aria-label='Emergency Contact Phone'
+                                value='(555) 391-0044'> </div>
+                    </div>
+                </div>
+            </div> <!-- ==================== STEP 2: INSURANCE ==================== -->
+            <div class='step-section' id='step2'>
+                <div class='section-header'>
+                    <div class='section-title'>Insurance Information</div>
+                    <div class='section-subtitle'>Enter your current insurance coverage details accurately. This
+                        information will be verified with the provider.</div>
+                </div>
+                <div class='form-body'>
+                    <div class='form-grid'>
+                        <div class='form-group full'> <label class='form-label' for='insuranceProvider'>Insurance
+                                Provider <span class='required-star'>*</span></label> <input class='form-input'
+                                type='text' id='insuranceProvider' placeholder='e.g. Blue Cross Blue Shield'
+                                aria-label='Insurance Provider' aria-required='true' value='Blue Cross Blue Shield'>
+                        </div>
+                        <div class='form-group'> <label class='form-label' for='policyNumber'>Policy Number <span
+                                    class='required-star'>*</span></label> <input class='form-input' type='text'
+                                id='policyNumber' placeholder='e.g. BCBS-TX-883421' aria-label='Policy Number'
+                                aria-required='true' value='BCBS-TX-883421'> </div>
+                        <div class='form-group'> <label class='form-label' for='groupNumber'>Group Number</label> <input
+                                class='form-input' type='text' id='groupNumber' placeholder='e.g. GRP-47209'
+                                aria-label='Group Number' value='GRP-47209'> </div>
+                        <div class='form-group'> <label class='form-label' for='policyHolderName'>Policy Holder Name
+                                <span class='required-star'>*</span></label> <input class='form-input' type='text'
+                                id='policyHolderName' placeholder='e.g. Margaret Thompson'
+                                aria-label='Policy Holder Name' aria-required='true' value='Margaret Thompson'> </div>
+                        <div class='form-group'> <label class='form-label' for='policyHolderDob'>Policy Holder Date of
+                                Birth</label> <input class='form-input' type='date' id='policyHolderDob'
+                                aria-label='Policy Holder Date of Birth' value='1983-07-14'> </div>
+                        <div class='form-group'> <label class='form-label' for='coverageStart'>Coverage Start Date <span
+                                    class='required-star'>*</span></label> <input class='form-input' type='date'
+                                id='coverageStart' aria-label='Coverage Start Date' aria-required='true'
+                                value='2024-01-01'> </div>
+                        <div class='form-group'> <label class='form-label' for='coverageEnd'>Coverage End Date</label>
+                            <input class='form-input' type='date' id='coverageEnd' aria-label='Coverage End Date'
+                                value='2024-12-31'> </div>
+                        <div class='form-group full'> <label class='form-label' for='insuranceIdNumber'>Insurance ID
+                                Number <span class='required-star'>*</span></label> <input class='form-input'
+                                type='text' id='insuranceIdNumber' placeholder='e.g. XYZ123456789'
+                                aria-label='Insurance ID Number' aria-required='true' value='INS-ID-73920485'> </div>
+                    </div>
+                    <div
+                        style='margin-top:20px;padding:14px 16px;background:#f8fafc;border:1px solid var(--color-border);border-radius:var(--radius-md);display:flex;align-items:flex-start;gap:12px;'>
+                        <svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='#64748b' stroke-width='2'
+                            style='flex-shrink:0;margin-top:1px;'>
+                            <circle cx='12' cy='12' r='10' />
+                            <line x1='12' y1='8' x2='12' y2='12' />
+                            <line x1='12' y1='16' x2='12.01' y2='16' />
+                        </svg>
+                        <div style='font-size:12px;color:var(--color-muted);line-height:1.6;'>Your insurance details
+                            will be verified electronically with your provider within 1–2 business days. If there is a
+                            discrepancy, an admin staff member will contact you via email at the address provided in
+                            Step 1.</div>
+                    </div>
+                </div>
+            </div> <!-- ==================== STEP 3: DOCUMENTS ==================== -->
+            <div class='step-section' id='step3'>
+                <div class='section-header'>
+                    <div class='section-title'>Upload Medical History</div>
+                    <div class='section-subtitle'>Upload relevant medical documents. Accepted formats: PDF, JPG, PNG,
+                        DOCX. Maximum file size: 25 MB per file.</div>
+                </div>
+                <div class='form-body'>
+                    <div class='form-grid' style='margin-bottom:20px;'>
+                        <div class='form-group full'> <label class='form-label' for='docCategory'>Document Category
+                                <span class='required-star'>*</span></label> <select class='form-select'
+                                id='docCategory' aria-label='Document Category' aria-required='true'>
+                                <option value=''>Select category</option>
+                                <option value='medical_history'>Medical History</option>
+                                <option value='referral'>Referral Letter</option>
+                                <option value='lab'>Lab Report</option>
+                                <option value='other'>Other</option>
+                            </select> </div>
+                    </div>
+                    <div class='upload-zone' id='uploadZone' onclick='document.getElementById("fileInput").click()'
+                        ondragover='handleDragOver(event)' ondragleave='handleDragLeave(event)'
+                        ondrop='handleDrop(event)'>
+                        <div class='upload-icon'> <svg viewBox='0 0 24 24' fill='none' stroke='currentColor'
+                                stroke-width='1.8'>
+                                <path d='M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4' />
+                                <polyline points='17 8 12 3 7 8' />
+                                <line x1='12' y1='3' x2='12' y2='15' />
+                            </svg> </div>
+                        <div class='upload-title'>Drag &amp; drop files here</div>
+                        <div class='upload-sub'>Supports PDF, JPG, PNG, DOCX — up to 25 MB each</div> <button
+                            class='upload-btn' type='button'
+                            onclick='event.stopPropagation(); document.getElementById("fileInput").click()'> <svg
+                                width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor'
+                                stroke-width='2'>
+                                <path d='M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4' />
+                                <polyline points='17 8 12 3 7 8' />
+                                <line x1='12' y1='3' x2='12' y2='15' />
+                            </svg> Browse Files </button> <input type='file' id='fileInput' class='file-input-hidden'
+                            accept='.pdf,.jpg,.jpeg,.png,.docx' multiple onchange='handleFileSelect(event)'>
+                    </div>
+                    <div class='docs-table-wrap' id='docsTable'>
+                        <div class='docs-table-header'> <span>File Name</span> <span>Category</span> <span>Size</span>
+                            <span>Action</span> </div>
+                        <div class='docs-table-row' id='docRow1'>
+                            <div class='doc-name'>
+                                <div class='doc-icon pdf'>PDF</div> <span>PreviousMedHistory_2023.pdf</span>
+                            </div>
+                            <div class='doc-type'>Medical History</div>
+                            <div class='doc-size'>3.2 MB</div> <button class='doc-remove'
+                                onclick='removeDoc("docRow1")'>Remove</button>
+                        </div>
+                        <div class='docs-table-row' id='docRow2'>
+                            <div class='doc-name'>
+                                <div class='doc-icon docx'>DOCX</div> <span>Referral_DrSmith_June2024.docx</span>
+                            </div>
+                            <div class='doc-type'>Referral Letter</div>
+                            <div class='doc-size'>184 KB</div> <button class='doc-remove'
+                                onclick='removeDoc("docRow2")'>Remove</button>
+                        </div>
+                        <div class='docs-table-row' id='docRow3'>
+                            <div class='doc-name'>
+                                <div class='doc-icon jpg'>JPG</div> <span>LabResults_CBC_May2024.jpg</span>
+                            </div>
+                            <div class='doc-type'>Lab Report</div>
+                            <div class='doc-size'>1.8 MB</div> <button class='doc-remove'
+                                onclick='removeDoc("docRow3")'>Remove</button>
+                        </div>
+                    </div>
+                    <div
+                        style='margin-top:14px;padding:12px 14px;background:#fef9ec;border:1px solid #fde68a;border-radius:var(--radius-sm);'>
+                        <div style='font-size:12px;color:#78350f;line-height:1.6;'> <strong>Privacy Notice:</strong>
+                            Uploaded documents are encrypted and stored securely in compliance with HIPAA regulations.
+                            They will only be accessed by authorised clinical staff assigned to your care. </div>
+                    </div>
+                </div>
+            </div> <!-- ==================== STEP 4: PRE-CONSULTATION ==================== -->
+            <div class='step-section' id='step4'>
+                <div class='section-header'>
+                    <div class='section-title'>Pre-Consultation Questionnaire</div>
+                    <div class='section-subtitle'>Help your care team prepare for your visit by completing this brief
+                        clinical questionnaire.</div>
+                </div>
+                <div class='form-body'>
+                    <div class='info-card'>
+                        <div class='info-card-title'>Patient Reference</div>
+                        <div class='info-card-text'> <strong>Margaret Thompson</strong> &nbsp;·&nbsp; DOB: July 14, 1983
+                            &nbsp;·&nbsp; ID: PAT-2024-088421<br> Insurance: Blue Cross Blue Shield &nbsp;·&nbsp;
+                            Policy: BCBS-TX-883421 </div>
+                    </div>
+                    <div class='form-grid single' style='gap:20px;'>
+                        <div class='form-group'> <label class='form-label' for='chiefComplaint'>Chief Complaint <span
+                                    class='required-star'>*</span></label> <textarea class='form-textarea'
+                                id='chiefComplaint' placeholder='Describe your main reason for this visit in detail...'
+                                aria-label='Chief Complaint' aria-required='true' rows='4' maxlength='1000'
+                                oninput='updateCount("chiefComplaint","complaintCount")'>Persistent lower back pain for the past 6 weeks, worsening with prolonged sitting. Occasional numbness radiating to the left leg.</textarea>
+                            <div class='char-count' id='complaintCount'>150 / 1000</div>
+                        </div>
+                        <div class='form-group'> <label class='form-label' for='medications'>Current Medications</label>
+                            <textarea class='form-textarea' id='medications'
+                                placeholder='List all current medications, dosage, and frequency...'
+                                aria-label='Current Medications'
+                                rows='4'>Ibuprofen 400mg – twice daily as needed&#10;Vitamin D3 2000 IU – once daily&#10;Lisinopril 10mg – once daily (for hypertension)</textarea>
+                        </div>
+                        <div class='form-group'> <label class='form-label' for='allergies'>Known Allergies</label>
+                            <textarea class='form-textarea' id='allergies'
+                                placeholder='List any known drug, food, or environmental allergies...'
+                                aria-label='Known Allergies'
+                                rows='3'>Penicillin (severe – anaphylaxis), Sulfa drugs (rash), Latex (mild contact dermatitis)</textarea>
+                        </div>
+                    </div>
+                    <hr class='form-divider'> <label class='confirm-box' for='confirmCheckbox'> <input
+                            class='confirm-checkbox' type='checkbox' id='confirmCheckbox'
+                            aria-label='Confirm all information is accurate' onchange='toggleSubmit()'> <span
+                            class='confirm-label'>I confirm that all information provided in this registration form is
+                            accurate and complete to the best of my knowledge. I understand that providing inaccurate
+                            information may affect the quality of my care.</span> </label>
+                </div>
+            </div> <!-- SUCCESS SCREEN -->
+            <div class='success-screen' id='successScreen'>
+                <div class='success-icon-wrap'> <svg viewBox='0 0 24 24' fill='none' stroke='currentColor'
+                        stroke-width='2.5'>
+                        <path d='M22 11.08V12a10 10 0 11-5.93-9.14' />
+                        <polyline points='22 4 12 14.01 9 11.01' />
+                    </svg> </div>
+                <div class='success-title'>Registration Submitted Successfully</div>
+                <div class='success-sub'>Your patient registration has been received and is now pending clinical review.
+                    You will be notified via email and SMS when your record is verified.</div>
+                <div class='success-id'>Registration ID: PAT-2024-088421 &nbsp;·&nbsp; Status: Pending Review</div>
+                <button class='btn btn-primary' onclick='window.location.reload()'> <svg width='14' height='14'
+                        viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'>
+                        <polyline points='1 4 1 10 7 10' />
+                        <path d='M3.51 15a9 9 0 102.13-9.36L1 10' />
+                    </svg> Start New Registration </button>
+            </div>
+        </div>
+    </main><!-- STICKY FOOTER -->
+    <div class='sticky-footer' id='stickyFooter'>
+        <div class='footer-left'> <button class='btn btn-secondary' id='prevBtn' onclick='prevStep()'
+                style='display:none;'> <svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor'
+                    stroke-width='2'>
+                    <polyline points='15 18 9 12 15 6' />
+                </svg> Previous </button> <button class='btn btn-ghost' id='saveDraftBtn' onclick='saveDraft()'> <svg
+                    width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'>
+                    <path d='M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z' />
+                    <polyline points='17 21 17 13 7 13 7 21' />
+                    <polyline points='7 3 7 8 15 8' />
+                </svg> Save Draft </button> <span class='footer-meta' id='footerMeta'>Step 1 of 4</span> </div>
+        <div class='footer-right'> <button class='btn btn-primary' id='nextBtn' onclick='nextStep()'> Next Step <svg
+                    width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'>
+                    <polyline points='9 18 15 12 9 6' />
+                </svg> </button> <button class='btn btn-primary' id='submitBtn' onclick='submitForm()'
+                data-disabled='true' style='display:none;' disabled> <svg width='14' height='14' viewBox='0 0 24 24'
+                    fill='none' stroke='currentColor' stroke-width='2'>
+                    <polyline points='20 6 9 17 4 12' />
+                </svg> Submit Registration </button> </div>
+    </div><!-- TOAST -->
+    <div class='toast' id='toastNotif'>
+        <div class='toast-dot'></div> <span id='toastMsg'>Draft saved successfully.</span>
+    </div>
+    <script> var currentStep = 1; var totalSteps = 4; var stepLabels = ['Demographics', 'Insurance', 'Documents', 'Pre-Consultation']; function updateStepper() { for (var i = 1; i <= totalSteps; i++) { var item = document.getElementById('stepItem' + i); var circle = document.getElementById('stepCircle' + i); item.classList.remove('active', 'completed'); if (i < currentStep) { item.classList.add('completed'); circle.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>'; } else if (i === currentStep) { item.classList.add('active'); circle.innerHTML = i; } else { circle.innerHTML = i; } } document.getElementById('mobileStepper').textContent = 'Step ' + currentStep + ' of ' + totalSteps + ' — ' + stepLabels[currentStep - 1]; document.getElementById('footerMeta').textContent = 'Step ' + currentStep + ' of ' + totalSteps; document.getElementById('stepperBar').setAttribute('aria-valuenow', currentStep); var prevBtn = document.getElementById('prevBtn'); var nextBtn = document.getElementById('nextBtn'); var submitBtn = document.getElementById('submitBtn'); if (currentStep > 1) { prevBtn.style.display = 'inline-flex'; } else { prevBtn.style.display = 'none'; } if (currentStep === totalSteps) { nextBtn.style.display = 'none'; submitBtn.style.display = 'inline-flex'; } else { nextBtn.style.display = 'inline-flex'; submitBtn.style.display = 'none'; } } function showStep(step) { for (var i = 1; i <= totalSteps; i++) { var sec = document.getElementById('step' + i); sec.classList.remove('active'); } var target = document.getElementById('step' + step); if (target) { target.classList.add('active'); } window.scrollTo({ top: 0, behavior: 'smooth' }); } function nextStep() { if (currentStep < totalSteps) { currentStep++; showStep(currentStep); updateStepper(); } } function prevStep() { if (currentStep > 1) { currentStep--; showStep(currentStep); updateStepper(); } } function toggleSubmit() { var cb = document.getElementById('confirmCheckbox'); var btn = document.getElementById('submitBtn'); if (cb.checked) { btn.removeAttribute('disabled'); btn.setAttribute('data-disabled', 'false'); btn.style.opacity = '1'; } else { btn.setAttribute('disabled', 'true'); btn.setAttribute('data-disabled', 'true'); btn.style.opacity = ''; } } function submitForm() { var formCard = document.getElementById('formCard'); var stickyFooter = document.getElementById('stickyFooter'); var stepSections = document.querySelectorAll('.step-section'); stepSections.forEach(function (s) { s.classList.remove('active'); }); document.getElementById('successScreen').classList.add('active'); stickyFooter.style.display = 'none'; document.getElementById('stepperBar').style.display = 'none'; document.getElementById('mobileStepper').style.display = 'none'; } function saveDraft() { showToast('Draft saved successfully at ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })); } function showToast(msg) { var toast = document.getElementById('toastNotif'); document.getElementById('toastMsg').textContent = msg; toast.classList.add('show'); setTimeout(function () { toast.classList.remove('show'); }, 3000); } function removeDoc(rowId) { var row = document.getElementById(rowId); if (row) { row.style.opacity = '0'; row.style.transition = 'opacity 0.2s'; setTimeout(function () { row.remove(); showToast('Document removed.'); }, 200); } } function handleDragOver(e) { e.preventDefault(); document.getElementById('uploadZone').classList.add('drag-over'); } function handleDragLeave(e) { document.getElementById('uploadZone').classList.remove('drag-over'); } function handleDrop(e) { e.preventDefault(); document.getElementById('uploadZone').classList.remove('drag-over'); var files = e.dataTransfer.files; processFiles(files); } function handleFileSelect(e) { var files = e.target.files; processFiles(files); } function processFiles(files) { var table = document.getElementById('docsTable'); var extMap = { 'pdf': 'pdf', 'jpg': 'jpg', 'jpeg': 'jpg', 'png': 'png', 'docx': 'docx' }; for (var i = 0; i < files.length; i++) { var file = files[i]; var ext = file.name.split('.').pop().toLowerCase(); var iconClass = extMap[ext] || 'pdf'; var size = file.size < 1024 * 1024 ? Math.round(file.size / 1024) + ' KB' : (file.size / (1024 * 1024)).toFixed(1) + ' MB'; var rowId = 'docRow_' + Date.now() + '_' + i; var catSelect = document.getElementById('docCategory'); var catText = catSelect.options[catSelect.selectedIndex].text || 'Other'; var row = document.createElement('div'); row.className = 'docs-table-row'; row.id = rowId; row.style.opacity = '0'; row.style.transition = 'opacity 0.3s'; row.innerHTML = '<div class="doc-name"><div class="doc-icon ' + iconClass + '">' + iconClass.toUpperCase() + '</div><span>' + file.name + '</span></div><div class="doc-type">' + catText + '</div><div class="doc-size">' + size + '</div><button class="doc-remove" onclick=\'removeDoc("' + rowId + '")\'>Remove</button>'; table.appendChild(row); setTimeout(function (r) { r.style.opacity = '1'; }(row), 50); } if (files.length > 0) { showToast(files.length + ' file' + (files.length > 1 ? 's' : '') + ' uploaded successfully.'); } } function updateCount(fieldId, countId) { var field = document.getElementById(fieldId); var counter = document.getElementById(countId); if (field && counter) { counter.textContent = field.value.length + ' / ' + field.getAttribute('maxlength'); } } var addressField = document.getElementById('address'); if (addressField) { addressField.addEventListener('input', function () { document.getElementById('addressCount').textContent = this.value.length + ' / 500'; }); } updateStepper();</script>
+</body>
+
+</html>
